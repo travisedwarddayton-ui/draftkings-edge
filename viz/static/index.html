@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>DraftKings Edge — Build·Measure·Learn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+<div id="app">
+  <!-- ── header ─────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">◆</div>
+      <div>
+        <h1>DRAFTKINGS&nbsp;EDGE</h1>
+        <p>Agentic <b>Build → Measure → Learn</b> loop · live LangGraph execution</p>
+      </div>
+    </div>
+    <div class="topright">
+      <span class="badge paper" id="modeBadge">PAPER MODE</span>
+      <span class="badge cyc">CYCLE <b id="hudCycle">0</b></span>
+      <span class="phasechip" id="phaseChip" data-phase="control">LOOP</span>
+    </div>
+  </header>
+
+  <!-- ── main ───────────────────────────────────────────── -->
+  <main>
+    <section class="graphwrap panel">
+      <div class="panel-h">
+        <span>StateGraph topology</span>
+        <div class="legend">
+          <i data-phase="build"></i>Build
+          <i data-phase="measure"></i>Measure
+          <i data-phase="learn"></i>Learn
+          <i data-phase="gate"></i>Gate
+        </div>
+      </div>
+      <svg id="graph" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="enginelog" id="engineLog">— press <b>Run</b> to execute the real graph —</div>
+    </section>
+
+    <aside class="hud">
+      <div class="statgrid">
+        <div class="stat"><label>Bankroll</label><div class="v" id="sBankroll">$10,000</div><span class="d" id="sPnl">—</span></div>
+        <div class="stat"><label>Champion</label><div class="v sm" id="sChamp">champion-0</div><span class="d" id="sProm">0 promotions</span></div>
+        <div class="stat"><label>Log-loss</label><div class="v" id="sLL">—</div><span class="d">calibration</span></div>
+        <div class="stat"><label>CLV (mean)</label><div class="v" id="sCLV">—</div><span class="d">closing-line value</span></div>
+        <div class="stat"><label>ROI</label><div class="v" id="sROI">—</div><span class="d" id="sHit">— hit</span></div>
+        <div class="stat"><label>Bets</label><div class="v" id="sBets">0</div><span class="d" id="sSettled">0 settled</span></div>
+      </div>
+
+      <div class="chart panel">
+        <div class="panel-h"><span>Log-loss vs cycle</span><span class="hint" id="llHint">↓ better</span></div>
+        <svg id="chartLL" viewBox="0 0 320 110" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="chart panel">
+        <div class="panel-h"><span>Bankroll vs cycle</span><span class="hint">paper P&amp;L</span></div>
+        <svg id="chartBR" viewBox="0 0 320 110" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="chart panel">
+        <div class="panel-h"><span>Reliability</span><span class="hint">pred vs observed</span></div>
+        <svg id="chartCal" viewBox="0 0 320 120" preserveAspectRatio="none"></svg>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ── inspector ──────────────────────────────────────── -->
+  <section class="inspector panel" id="inspector">
+    <div class="insp-head">
+      <span class="phasechip" id="inspPhase" data-phase="control">LOOP</span>
+      <h2 id="inspTitle">tick</h2>
+      <div class="badges" id="inspBadges"></div>
+      <div class="io" id="inspIO"></div>
+    </div>
+    <p class="blurb" id="inspBlurb">Press <b>Run</b> to stream a real Build-Measure-Learn execution. Then step through node-by-node — every value below is the actual output of that node.</p>
+    <div class="artifacts" id="inspArtifacts"></div>
+  </section>
+
+  <!-- ── transport ──────────────────────────────────────── -->
+  <footer class="transport">
+    <button class="params-toggle" id="paramsToggle" title="Run parameters">⚙ Parameters</button>
+    <div class="players">
+      <button id="btnReset" title="Reset">⏮</button>
+      <button id="btnPrevCycle" title="Previous cycle">⏪</button>
+      <button id="btnStepBack" title="Step back">◀</button>
+      <button id="btnPlay" class="play" title="Play / pause">▶</button>
+      <button id="btnStepFwd" title="Step forward">▶</button>
+      <button id="btnNextCycle" title="Next cycle">⏩</button>
+    </div>
+    <input type="range" id="scrubber" min="0" max="0" value="0" step="1"/>
+    <span class="counter"><b id="stepNo">0</b>/<span id="stepTot">0</span></span>
+    <select id="speed" title="Playback speed">
+      <option value="360">0.5×</option>
+      <option value="190" selected>1×</option>
+      <option value="95">2×</option>
+      <option value="40">4×</option>
+    </select>
+    <button class="run" id="btnRun">▷ Run</button>
+  </footer>
+
+  <!-- ── params drawer ──────────────────────────────────── -->
+  <div class="drawer" id="paramsDrawer" hidden>
+    <div class="drawer-grid">
+      <label>Cycles <input type="number" id="pCycles" value="80" min="1" max="400"></label>
+      <label>Slate size <input type="number" id="pEvents" value="200" min="4" max="600"></label>
+      <label>Clock / cycle
+        <select id="pStep"><option value="3600">1h</option><option value="7200" selected>2h</option><option value="14400">4h</option><option value="28800">8h</option></select>
+      </label>
+      <label>Min edge <input type="range" id="pMinEdge" min="0" max="0.1" step="0.005" value="0.02"><output id="oMinEdge">0.020</output></label>
+      <label>Kelly fraction <input type="range" id="pKelly" min="0.05" max="1" step="0.05" value="0.25"><output id="oKelly">0.25</output></label>
+      <label>Max stake % <input type="range" id="pMaxStake" min="0.005" max="0.1" step="0.005" value="0.02"><output id="oMaxStake">0.020</output></label>
+      <label>Daily stop-loss <input type="range" id="pStop" min="0.02" max="0.5" step="0.02" value="0.10"><output id="oStop">0.10</output></label>
+    </div>
+    <p class="drawer-note">Changes apply on the next <b>Run</b>. These are the real risk-gate &amp; learning knobs — watch how the gate approves fewer bets as you raise <b>min edge</b>, or stakes harder as you raise <b>Kelly</b>.</p>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+langgraph>=0.2
+pydantic>=2.6
+pymongo>=4.7
+falkordb>=1.0
+numpy>=1.26
+# interactive LangGraph viewer (viz/)
+fastapi>=0.110
+uvicorn[standard]>=0.27
+# production checkpointer (optional, see ARCHITECTURE §12)
+# langgraph-checkpoint-mongodb>=0.1

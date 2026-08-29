@@ -1,0 +1,23 @@
+services:
+  falkordb:
+    image: falkordb/falkordb:latest
+    container_name: dk_edge_falkordb
+    ports:
+      - "6379:6379"
+      - "3000:3000"          # FalkorDB Browser UI
+    volumes:
+      - falkor_data:/data
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:7
+    container_name: dk_edge_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+volumes:
+  falkor_data:
+  mongo_data:
